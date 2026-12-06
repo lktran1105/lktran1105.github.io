@@ -29,6 +29,8 @@
         <a href="decisiontrees.html">Decision Trees</a>
         <a href="regression.html">Regression</a>
         <a href="adaboost.html">AdaBoost</a>
+        <a href="gradientboosting.html">Gradient Boosting</a>
+        <a href="xgboost.html">XGBoost</a>
       </div>
     </div>
     <a href="conclusion.html" class="active">Conclusion</a>
@@ -36,8 +38,35 @@
 
   <main>
     <h2>Conclusion</h2>
+
+    <h3>Project background</h3>
     <p>
-      Conclusion
+      This project began with a simple and important question: how does a changing climate affect the penguins of Antarctica? Penguins matter far beyond their own numbers, because they feed on krill and fish and are eaten by seals and other predators, so a change in their numbers can point to a change in the whole ocean around them. Scientists have counted penguin colonies for decades, and weather stations have recorded Antarctic temperatures for just as long. In principle, putting the two together should show whether warmer or colder conditions help or hurt the birds. The project brought together colony counts, monthly temperatures, and measurements of individual penguins to ask what careful analysis can and cannot reveal. Along the way the question changed. Instead of only asking whether climate is hurting penguins, the analysis also asked whether the available information is good enough to answer that, and what it can already show. That turned out to be a useful question, because the honest answer is part of the story. This page explains what the analysis found, what it means, and what should happen next. It is written for anyone, and no special knowledge is needed to follow it.
+    </p>
+
+    <h3>Findings on the colonies</h3>
+    <p>
+      The first thing that stands out is how different penguin colonies are from one another. Some colonies hold only a few dozen birds, while the largest hold more than half a million, so a single average number would describe almost none of them. When the colonies were sorted into groups, most of the difference between them came down to size: there are small colonies, medium ones, and very large ones. A smaller group of colonies stood apart because their numbers jumped up and down a great deal from one count to the next. Those unstable colonies are the ones that most deserve a closer look, because a colony that swings widely may be reacting to something in its surroundings. The second thing that stands out is that the counting itself is very uneven. Many colonies were counted only once or twice, which means it is not possible to say whether they are growing, shrinking, or staying the same. Counting penguins in Antarctica is hard, expensive, and only possible in some seasons, so this is easy to understand, but it has a real cost. A colony counted once is a snapshot, and you cannot learn about change from a snapshot. For this reason, the most important finding about the colonies is not about the penguins at all, but about the gaps in what is known.
+    </p>
+
+    <h3>Findings on the climate</h3>
+    <p>
+      The data also include ten years of monthly temperatures across Antarctica, and the main lesson is that there is no such thing as simply a warm year or a cold year. A year can have a mild winter and a bitter autumn, or a harsh winter followed by an unusually warm start to summer. Each part of the year seems to behave somewhat on its own, so it took several separate patterns, not one, to describe how the years differed. The biggest difference was how extreme the seasons were. In 2022 the gap between summer and winter was the sharpest of the ten years, and July of that year reached about 32 degrees below zero, the coldest month in the records used. In 2023 and 2025, by contrast, the winters were noticeably milder. The years 2020 and 2021 had warm autumns that were followed by very cold late winters, the opposite of some of the later years. It is tempting to see the recent mild winters as the start of a warming trend, but three years is far too short to say that. The practical lesson is that a single average temperature for the year hides most of what matters. Penguins depend on conditions at particular times, such as the winter before breeding or the autumn when they leave their colonies, so a brutal winter can hide inside a year that looks perfectly normal on average.
+    </p>
+
+    <h3>Findings on the penguins themselves</h3>
+    <p>
+      A more down-to-earth question was also examined: can you tell what kind of penguin you are looking at just from a few measurements of its body? The answer is yes, and with surprising reliability. Using only the length of the bill and the length of the flipper, the right species was named for about 97 out of every 100 penguins. Across all the approaches tested, from very simple to quite sophisticated, the right species was named somewhere between about 92 and 100 times out of 100. The flipper was the most useful clue by a wide margin, followed by the bill, while a penguin's weight and the shape of its bill added much less. Gentoo and Adélie penguins were rarely confused, but Chinstrap penguins were the hardest to identify, because there are fewer of them in the data and their measurements overlap with the others. Whether a penguin was male or female was also predicted correctly about 94 times out of 100, and weight was estimated to within roughly a quarter of a kilogram. Males turned out to be about 390 grams heavier than females of the same species and size, and Gentoo penguins are about a kilogram heavier than Adélie penguins of similar build. One of the most interesting results is that the simplest approach did about as well as the most complicated ones. This suggests that the three species really are different in a clear way, and that careful, plain methods may be all that is needed.
+    </p>
+
+    <h3>What this means, and what it does not</h3>
+    <p>
+      It is important to be clear about what these results do not show. These results do not show that climate change is causing penguin numbers to rise or fall, and nothing here should be read that way. Showing that would require following the same colonies year after year and matching each year's counts to the conditions that the birds actually lived through. The data hold ten years of temperatures but, for most colonies, only one or two counts, so the two kinds of information do not line up closely enough to test the link. What the data support is more modest, but still useful. The climate the penguins experience changes from year to year in several different ways, not just warmer or colder. Penguin colonies differ enormously, and a few of them are far more unstable than the rest. A bird's species, and often its sex, can be worked out reliably from a few simple measurements. And the biggest obstacle to understanding how penguins respond to climate is not a lack of clever tools, but a lack of repeated, matched observations. The results also have limits of their own. The measurements come from one group of penguins in one part of Antarctica, so they may not hold for other places. The groups used for testing were small, so a difference of one or two penguins can change the picture. The data also cover only a short period, so nothing can be said about long-term trends.
+    </p>
+
+    <h3>What someone should do with this</h3>
+    <p>
+      The most useful step for scientists and conservation groups is to count the same colonies again and again, on a regular schedule, instead of visiting many colonies once. Even one extra visit to a colony every year or two would turn many snapshots into a story about change, and that is what is needed to link penguin numbers to the environment. Whenever possible, the temperature records should be kept season by season and not boiled down to a yearly average, because the timing of cold and warm spells appears to matter. People who study penguins in the field can use the finding about measurements: when an animal cannot be identified directly, a few quick readings of the flipper and bill can tell you the species with good confidence. They should treat the answers for Chinstrap penguins with the most caution, and double-check any bird whose measurements fall near the boundary between two species. Funders and park managers can use the findings to decide where new surveys would help most, starting with colonies that have been counted rarely and colonies whose numbers swing widely. Anyone designing a future study can save effort by starting with simple methods, since they worked as well as complicated ones here. Citizens and students can follow the same logic: good conclusions need enough careful observations, and the honest answer to a big question is sometimes that better information is needed first. Finally, anyone who reads claims about penguins and climate should ask how many times each colony was actually counted and over how many years. This project shows how much can be learned from the information already available, and how much more can be learned if it is collected carefully.
     </p>
   </main>
 

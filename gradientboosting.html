@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gradient Boosting</title>
+<link rel="stylesheet" href="style.css" />
+<style>
+  :root {
+    --accent-bg: #fafafa;
+    --text: #1f2328;
+    --muted: #6b7280; 
+    --border: #e5e7eb;
+    --page-bg: #f4f4f6;
+  }
+
+  /* ---------- Layout: sidebar + content ---------- */
+
+  .layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* ---------- Sidebar ---------- */
+
+  .sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 1.5rem 1rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  }
+
+  .sidebar-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #9ca3af;
+    padding: 0 0.75rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0.5rem;
+  }
+
+  .sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .tab-link {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    border-left: 3px solid transparent;
+    border-radius: 8px;
+    padding: 0.65rem 0.75rem;
+    font-size: 0.95rem;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .tab-link:hover {
+    background: #f9fafb;
+    color: var(--text);
+  }
+
+  .tab-link.active {
+    background: var(--accent-bg);
+    border-left-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* ---------- Content ---------- */
+
+  .content {
+    flex: 1;
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    min-height: 400px;
+  }
+
+  .tab-panel {
+    display: none;
+  }
+
+  .tab-panel.active {
+    display: block;
+  }
+
+  .tab-panel h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.3rem;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+    margin: 0 0 1.25rem;
+  }
+
+  .tab-panel h2 .bar {
+    width: 4px;
+    height: 1.4rem;
+    background: var(--accent);
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  .tab-panel h3 {
+    font-size: 1.05rem;
+    margin: 0 0 1rem;
+  }
+
+  .info-block {
+    background: var(--accent-bg);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+    color: #4b5563;
+    font-style: italic;
+  }
+
+  .info-block strong,
+  .info-block em {
+    display: block;
+    font-style: italic;
+  }
+
+  .img-placeholder {
+    border: 2px dashed #c4c9d0;
+    border-radius: 8px;
+    background: #fafafa;
+    color: #6b7280;
+    text-align: center;
+    padding: 2rem 1rem;
+    margin: 1rem 0;
+    font-size: 0.9rem;
+  }
+  .img-placeholder b { display: block; color: #4b5563; margin-bottom: 0.25rem; }
+  .code-block {
+    background: #f6f8fa;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+  .todo { color: #9ca3af; font-style: italic; }
+</style>
+</head>
+<body>
+
+  <header>
+    <h1>Gradient Boosting</h1>
+  </header>
+
+  <nav>
+    <a href="index.html">Intro</a>
+    <a href="dataprep.html">Data Preparation</a>
+    <div class="dropdown">
+      <a href="clustering.html" class="dropdown-toggle">Unsupervised Learning <span class="caret">▾</span></a>
+      <div class="dropdown-menu">
+        <a href="clustering.html">Clustering</a>
+        <a href="pca.html">Principal Component Analysis</a>
+      </div>
+    </div>
+    <div class="dropdown">
+      <a href="naivebayes.html" class="dropdown-toggle active">Supervised Learning <span class="caret">▾</span></a>
+      <div class="dropdown-menu">
+        <a href="naivebayes.html">Naive Bayes</a>
+        <a href="decisiontrees.html">Decision Trees</a>
+        <a href="regression.html">Regression</a>
+        <a href="adaboost.html">AdaBoost</a>
+        <a href="gradientboosting.html" class="active">Gradient Boosting</a>
+        <a href="xgboost.html">XGBoost</a>
+      </div>
+    </div>
+    <a href="conclusion.html">Conclusion</a>
+  </nav>
+
+  <div class="layout">
+
+    <aside class="sidebar">
+      <div class="sidebar-label">GRADIENT BOOSTING</div>
+      <nav class="sidebar-nav">
+        <button class="tab-link active" data-target="overview">Overview</button>
+        <button class="tab-link" data-target="data-prep">Data Preparation</button>
+        <button class="tab-link" data-target="code">Code</button>
+        <button class="tab-link" data-target="results">Results</button>
+        <button class="tab-link" data-target="conclusion">Conclusion</button>
+      </nav>
+    </aside>
+
+    <main class="content">
+
+      <section id="overview" class="tab-panel active">
+        <h2><span class="bar"></span>Overview</h2>
+
+        <h3>1. A Model Built as a Running Sum of Small Trees</h3>
+        <p><b>Gradient boosting</b> is a supervised ensemble method that builds its prediction as a <b>running sum</b> of many small decision trees, added one at a time. It starts with a very simple first guess F<sub>0</sub>(x), such as the average of the target for regression. Then, in each round m = 1, 2, &hellip;, M, one new small tree h<sub>m</sub>(x) is fit and added to the current model:</p>
+        <p style="text-align:center;">F<sub>m</sub>(x) = F<sub>m&minus;1</sub>(x) + &eta; &middot; h<sub>m</sub>(x)</p>
+        <p>After M rounds, the final prediction is F<sub>0</sub>(x) plus the (scaled) outputs of all M trees. Each tree is deliberately <b>weak</b>, usually only a few levels deep, so no single tree is very accurate. The strength comes from the sum: each tree adds a small correction, and together the corrections build a flexible model. Like AdaBoost, the trees are built one after another and each depends on the ones before it, but gradient boosting does not reweight the rows. Instead, each new tree is trained on a new target that describes what the current model still gets wrong.</p>
+        <a href=image/gradientBoosting.webp target="_blank">
+          <img src=image/gradientBoosting.webp alt="Gradient Boosting" style="width: 150px; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+        </a>
+
+
+        <h3>2. Why Each Tree Is Fit to the Negative Gradient</h3>
+        <p>To improve the model, we need a way to measure how wrong it is. That is the job of a <b>loss function</b> L(y, F(x)), which is large when the prediction F(x) is far from the true value y. Training means finding the predictions that make the total loss small. Gradient boosting does this by a kind of <b>gradient descent in function space</b>: just as ordinary gradient descent nudges a parameter in the direction that lowers the loss fastest, gradient boosting nudges each prediction in that direction.</p>
+        <p>For each training row i, the direction in which to move its prediction to lower the loss fastest is the <b>negative gradient</b> of the loss with respect to the current prediction:</p>
+        <p style="text-align:center;">r<sub>im</sub> = &minus; &part;L(y<sub>i</sub>, F(x<sub>i</sub>)) / &part;F(x<sub>i</sub>), evaluated at F = F<sub>m&minus;1</sub></p>
+        <p>The new tree h<sub>m</sub> is fit to predict these values r<sub>im</sub> from the features. A tree that predicts them well, when added to the model, moves every prediction a step downhill on the loss. The tree is used instead of changing the predictions directly because the tree can generalize: it learns a rule from the features, so it can also correct new rows it has never seen.</p>
+        <h4>Squared-error loss: the negative gradient is the residual</h4>
+        <p>For regression, the most common loss is squared error, L = &frac12;(y &minus; F(x))<sup>2</sup>. Its derivative with respect to the prediction is &minus;(y &minus; F(x)), so the negative gradient is</p>
+        <p style="text-align:center;">r<sub>im</sub> = y<sub>i</sub> &minus; F<sub>m&minus;1</sub>(x<sub>i</sub>)</p>
+        <p>which is exactly the <b>ordinary residual</b>: the true value minus the current prediction. In this case the recipe becomes easy to picture: fit a tree to the model's current mistakes, add it to the model, and repeat. For example, if a penguin's true body mass is 4,000 g and the current model predicts 3,700 g, the residual is +300 g, so the next tree is trained to predict about +300 g for penguins like this one. Other losses have other gradients (for example, the log loss used for classification), but the same idea applies: the tree always fits the negative gradient, and the residual is just the special case for squared error.</p>
+
+        <h3>3. The Learning Rate</h3>
+        <p>The factor &eta; (the <b>learning rate</b>, also called shrinkage, a number between 0 and 1) scales how much of each tree is added to the model. With &eta; = 1, each tree's full correction is applied. With a small value such as 0.1, only 10% of each correction is applied, so the model moves toward the target in many small steps instead of a few large ones.</p>
+        <p>Small steps usually give better results, because a large step can overshoot and each tree, fit on the current errors, can be partly noise; taking only a fraction of it means no single tree can do much harm, and later trees can fix what it got wrong. The cost is that the model needs more trees to reach the same fit. This makes the learning rate and the number of trees (<code>n_estimators</code>) a pair that must be tuned together: a lower learning rate needs more trees, and a higher one needs fewer.</p>
+
+        <h3>4. Why Too Many Trees Can Overfit</h3>
+        <p>Every new tree is fit to the current training errors, so the training error keeps falling as trees are added. It will fall until the model has fit the training data almost perfectly. At that point the remaining residuals are mostly <b>noise</b>, such as measurement error and unusual individual penguins, rather than a real pattern, and later trees begin to memorize them. The model then does very well on the training data but worse on new data. This is <b>overfitting</b>.</p>
+        <p>The sign of overfitting is that the training error keeps improving while the error on a held-out validation set stops improving and starts to rise. The number of trees should therefore be chosen on validation data, not training data, and common remedies are to stop early once the validation error stops improving, to use a smaller learning rate, to keep each tree shallow, and to train each tree on a random subsample of the rows. This is different from bagging, where adding more trees rarely hurts; in boosting, the number of trees is a setting that controls how closely the model fits the data.</p>
+        <a href=image/GradientBoostOverfit.webp target="_blank">
+          <img src=image/GradientBoostOverfit.webp alt="Gradient Boosting Overfit Fixes" style="width: 150px; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+        </a>
+
+      
+      </section>
+
+      <section id="data-prep" class="tab-panel">
+        <h2><span class="bar"></span>Data Preparation for Gradient Boosting</h2>
+        <h3>1. Data Requirements for Supervised Learning</h3>
+        <p>Gradient boosting is a supervised method, so it can only learn from <b>labeled data</b>: every observation must come with the correct class label. Each new tree is fit to the errors the current model still makes (the negative gradient of the loss), and those errors can only be computed when the true label of every row is known. Unlabeled rows cannot be used to train or to evaluate the model.</p>
+        <p><code>GradientBoostingClassifier</code> in scikit-learn also needs <b>numeric inputs with no missing values</b>, so any categorical column must be converted to numbers first. Like other tree-based methods, it does not need the numeric features to be scaled, because each split is just a threshold on one feature.</p>
+
+        <h3>2. Preparing the Penguin Data</h3>
+        <p>We use the Palmer Penguins size data, where each row is one individual penguin. The <b>label</b> is the penguin's <b>species</b> (Adélie, Chinstrap, or Gentoo), and the <b>features</b> are <code>sex</code> and four measurements: <code>culmen_length_mm</code>, <code>culmen_depth_mm</code>, <code>flipper_length_mm</code>, and <code>body_mass_g</code>. The <code>island</code> column was left out of the features, because island and species overlap heavily, so island would reveal much of the answer. The same data and features are used for AdaBoost, so the two boosting methods can be compared on the same penguins.</p>
+        <p>The raw file has 344 penguins. Rows with missing values were dropped (<code>dropna()</code>), leaving 334. Checking the distinct values of the text columns showed one invalid entry, a <code>sex</code> value of "." instead of MALE or FEMALE, so that row was removed too, leaving <b>333 labeled penguins</b> (146 Adélie, 119 Gentoo, and 68 Chinstrap). A sample of the cleaned data is shown below.</p>
+        <a href=image/cleaned_penguin_size.png target="_blank">
+          <img src=image/cleaned_penguin_size.png alt="Cleaned Penguin Size Data for Gradient Boosting" style="width: 150px; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+        </a>
+        <p>Data: <a href="data/cleaned_penguin_size_data_regression.csv" target="_blank" rel="noopener noreferrer">View Dataset</a></p>
+
+        <h3>3. Handling the Categorical Column</h3>
+        <p>The four measurements are already numeric. The feature <code>sex</code> is text (MALE or FEMALE), and the model cannot use text, so it was converted with <b>one-hot encoding</b> (<code>OneHotEncoder</code>): each category becomes its own 0/1 column that is 1 when the penguin belongs to that category. This is safer than coding the categories as numbers such as 1 and 2, which would invent an order between them.</p>
+        <table style="border-collapse: collapse; margin-bottom: 1rem;">
+          <thead>
+            <tr>
+              <th style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: left;">Before</th>
+              <th style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem;"><code>sex_FEMALE</code></th>
+              <th style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem;"><code>sex_MALE</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem;">sex = MALE</td>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">0</td>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">1</td>
+            </tr>
+            <tr>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem;">sex = FEMALE</td>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">1</td>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">0</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>The final feature table <code>X</code> has six numeric columns: the four measurements plus <code>sex_FEMALE</code> and <code>sex_MALE</code>. The target <code>y</code> is <code>species</code>, which does not need encoding, because scikit-learn accepts class names directly.</p>
+
+        <h3>4. Creating the Training, Validation, and Testing Sets</h3>
+        <p>Gradient boosting has settings to tune (the learning rate and the number of trees, <code>n_estimators</code>), so the data was split into <b>three</b> parts rather than two, using <code>train_test_split</code> twice with a fixed seed (<code>random_state=42</code>) so the split can be reproduced, and <code>stratify</code> so each part keeps the same share of each species:</p>
+        <ul>
+          <li>First, 15% of the penguins were set aside as the final <b>Testing Set</b> (<b>50 penguins</b>). The other 85% (283 penguins) were kept for building the model.</li>
+          <li>Then that 85% was split into a <b>Training Set</b> of <b>233 penguins</b> (about 70% of the total) and a <b>Validation Set</b> of <b>50 penguins</b> (about 15%), using <code>test_size = 0.15 / 0.85 &asymp; 0.1765</code>.</li>
+        </ul>
+        <p>The Training Set is used to fit the trees, the Validation Set is used to compare learning rates and numbers of trees, and the Testing Set is used once, at the end, to measure accuracy. The sets must be <b>disjoint</b>, meaning no penguin appears in more than one. Every new tree is fit to the training errors, so the training accuracy keeps rising as trees are added, and a model that had seen the test penguins could look very accurate simply by having memorized them. Keeping the Validation Set separate from the Training Set also exposes overfitting, because validation accuracy stops improving while training accuracy keeps going up. And keeping the Testing Set untouched, and not using it to choose settings, makes the test accuracy an honest estimate of how the model will generalize.</p>
+      </section>
+
+      <section id="code" class="tab-panel">
+        <h2><span class="bar"></span>Code</h2>
+        <p><i>Note: To access the interactive notebook, please click the "Open In Colab" button below.</i></p>
+        <p><i>Access Here:</i></p>
+        <a href="GradientBoosting.ipynb" target="_blank" rel="noopener noreferrer">
+          <img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab">
+        </a>
+      </section>
+
+      <section id="results" class="tab-panel">
+        <h2><span class="bar"></span>Results</h2>
+        <h3>I. Tuning</h3>
+        <p>Gradient boosting (<code>GradientBoostingClassifier</code>, which builds small decision trees) was fit on the 233-penguin Training Set for 20 combinations of <code>learning_rate</code> (0.01, 0.1, 0.5, 1.0) and <code>n_estimators</code> (10, 25, 50, 100, 200), and each was scored on the 50-penguin Validation Set. The table shows the key settings:</p>
+        <table style="border-collapse: collapse; margin-bottom: 1rem;">
+          <thead>
+            <tr>
+              <th style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem;">learning_rate</th>
+              <th style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem;">n_estimators</th>
+              <th style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem;">Training accuracy</th>
+              <th style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem;">Validation accuracy</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">0.01</td><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">10</td><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">79.4%</td><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">80%</td></tr>
+            <tr><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">0.01</td><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">200</td><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">100%</td><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">98%</td></tr>
+            <tr><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">0.1</td><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">10</td><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">99.1%</td><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">98%</td></tr>
+            <tr><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;"><b>0.1</b></td><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;"><b>25</b></td><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;"><b>100%</b></td><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;"><b>100%</b></td></tr>
+            <tr><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">0.5</td><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">25</td><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">100%</td><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">100%</td></tr>
+            <tr><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">1.0</td><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">10 to 200</td><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">100%</td><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">98%</td></tr>
+          </tbody>
+        </table>
+        <a href=image/number_of_tree_gradient.png target="_blank">
+          <img src=image/number_of_tree_gradient.png alt="Validation accuracy vs number of trees" style="width: 150px; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+        </a>        
+        <ul>
+          <li><b>Learning rate 0.01:</b> validation accuracy rises from 80% (10 trees) to 98% (25 trees) and then plateaus. The small step size makes learning slow, and it never reaches 100% within 200 trees.</li>
+          <li><b>Learning rates 0.1 and 0.5:</b> validation accuracy goes from 98% at 10 trees to 100% at 25 trees and stays there through 200 trees. The two lines overlap in the plot.</li>
+          <li><b>Learning rate 1.0:</b> training accuracy is 100% at every tree count, but validation accuracy stays at 98%. The large step size lets the model fit the training data immediately but generalize slightly worse.</li>
+          <li><b>The validation set is small</b> (50 penguins), so a difference of 2 percentage points is a single penguin.</li>
+        </ul>
+        <p>The chosen setting is <b><code>learning_rate = 0.1</code> with <code>n_estimators = 25</code></b>. It is the smallest model that reaches the best validation accuracy (100%), and 0.1 was preferred over 0.5, which tied, because smaller steps are typically more stable.</p>
+
+        <h3>II. Test Results</h3>
+        <p>The chosen model was refit on the training and validation penguins together (283 penguins) and then used once on the 50-penguin Testing Set. It reached <b>94% accuracy (47 of 50 correct)</b>, slightly below its 100% validation accuracy, which is expected with only about 50 penguins in each set.</p>
+        <a href=image/gradientboosting_confusionmatrix.png target="_blank">
+          <img src=image/gradientboosting_confusionmatrix.png alt="Gradient Boosting Confusion Matrix" style="width: 150px; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+        </a>         
+        <p>All 10 Chinstrap penguins were classified correctly. The 3 errors were Adélie and Gentoo penguins.</p>
+
+        <h3>III. Comparison with AdaBoost</h3>
+        <p>AdaBoost (50 stumps, learning rate 1.0, the setting from the AdaBoost page) was fit on the same training and validation penguins and scored on the same Testing Set.</p>
+        <table style="border-collapse: collapse; margin-bottom: 1rem;">
+          <thead>
+            <tr>
+              <th style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: left;">Model</th>
+              <th style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem;">Test accuracy</th>
+              <th style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem;">Correct</th>
+              <th style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem;">Species with errors</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem;">Gradient boosting (25 trees, lr 0.1)</td><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">94%</td><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">47 of 50</td><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">Adélie and Gentoo</td></tr>
+            <tr><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem;">AdaBoost (50 stumps, lr 1.0)</td><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">96%</td><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">48 of 50</td><td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">Adélie only</td></tr>
+          </tbody>
+        </table>
+        <a href=image/adaboost_confusionmatrix.png target="_blank">
+          <img src=image/adaboost_confusionmatrix.png alt="AdaBoost Confusion Matrix" style="width: 150px; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+        </a> 
+        <ul>
+          <li><b>AdaBoost scored slightly higher (96% vs. 94%).</b> With a 50-penguin test set, the gap is a single penguin, so it is within noise and does not show that one method is better.</li>
+          <li><b>The errors differ.</b> AdaBoost's mistakes were only Adélie penguins, while gradient boosting also mislabeled Gentoo penguins.</li>
+        </ul>
+      </section>
+
+      <section id="conclusion" class="tab-panel">
+        <h2><span class="bar"></span>Conclusion</h2>
+        <p>
+          Gradient boosting predicted penguin species from sex and four body measurements with 94% accuracy on the Testing Set (47 of 50 penguins). All Chinstrap penguins were classified correctly, and the three mistakes were Adélie and Gentoo penguins. The species differ enough in size and shape that a small sum of shallow trees is enough to tell them apart.
+        </p>
+        <p>
+          The tuning results show how the two main settings work together. With a very small learning rate (0.01), the model learned slowly and needed more trees, and it never reached 100% validation accuracy within 200 trees. With learning rates of 0.1 and 0.5, the model reached 100% validation accuracy by 25 trees and stayed there. With a learning rate of 1.0, the model fit the training data perfectly at every tree count, but its validation accuracy stayed lower at 98%, a sign that taking large steps generalizes slightly worse. We chose a learning rate of 0.1 with 25 trees, a small model with moderate steps.
+        </p>
+        <p>
+          Compared with AdaBoost on the same split, gradient boosting scored slightly lower (94% vs. 96%), and the two methods made different mistakes: AdaBoost missed only Adélie penguins, while gradient boosting also mislabeled Gentoo penguins. Both methods build their model one small tree at a time, but they correct earlier errors in different ways. AdaBoost reweights the rows that were classified wrongly, while gradient boosting fits each new tree to the negative gradient of the loss. On this data the difference in accuracy is a single penguin, so the two methods performed about the same.
+        </p>
+        <p>
+          What we can predict: for a new penguin from the same population, we can estimate its species from its measurements and sex with roughly 94&ndash;96% accuracy using boosted trees. The limits are that the Validation and Testing Sets each have only 50 penguins, so one penguin shifts the accuracy by two percentage points and the difference between gradient boosting and AdaBoost is within that noise. The model's 100% validation accuracy was higher than its 94% test accuracy, a reminder that choosing settings on a small validation set can be a little optimistic. Only one random split was used, so a different split could rank the methods differently, and the results describe species identification from body measurements in this dataset, not other populations or trends in colony size or climate.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const tabLinks = document.querySelectorAll(".tab-link");
+    const panels = document.querySelectorAll(".tab-panel");
+
+    tabLinks.forEach((link) => {
+      link.addEventListener("click", () => {
+        const targetId = link.getAttribute("data-target");
+
+        tabLinks.forEach((l) => l.classList.remove("active"));
+        panels.forEach((p) => p.classList.remove("active"));
+
+        link.classList.add("active");
+        document.getElementById(targetId).classList.add("active");
+      });
+    });
+  </script>
+
+</body>
+</html>

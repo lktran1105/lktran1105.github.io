@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>XGBoost</title>
+<link rel="stylesheet" href="style.css" />
+<style>
+  :root {
+    --accent-bg: #fafafa;
+    --text: #1f2328;
+    --muted: #6b7280; 
+    --border: #e5e7eb;
+    --page-bg: #f4f4f6;
+  }
+
+  /* ---------- Layout: sidebar + content ---------- */
+
+  .layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* ---------- Sidebar ---------- */
+
+  .sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 1.5rem 1rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  }
+
+  .sidebar-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #9ca3af;
+    padding: 0 0.75rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0.5rem;
+  }
+
+  .sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .tab-link {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    border-left: 3px solid transparent;
+    border-radius: 8px;
+    padding: 0.65rem 0.75rem;
+    font-size: 0.95rem;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .tab-link:hover {
+    background: #f9fafb;
+    color: var(--text);
+  }
+
+  .tab-link.active {
+    background: var(--accent-bg);
+    border-left-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* ---------- Content ---------- */
+
+  .content {
+    flex: 1;
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    min-height: 400px;
+  }
+
+  .tab-panel {
+    display: none;
+  }
+
+  .tab-panel.active {
+    display: block;
+  }
+
+  .tab-panel h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.3rem;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+    margin: 0 0 1.25rem;
+  }
+
+  .tab-panel h2 .bar {
+    width: 4px;
+    height: 1.4rem;
+    background: var(--accent);
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  .tab-panel h3 {
+    font-size: 1.05rem;
+    margin: 0 0 1rem;
+  }
+
+  .info-block {
+    background: var(--accent-bg);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+    color: #4b5563;
+    font-style: italic;
+  }
+
+  .info-block strong,
+  .info-block em {
+    display: block;
+    font-style: italic;
+  }
+
+  .img-placeholder {
+    border: 2px dashed #c4c9d0;
+    border-radius: 8px;
+    background: #fafafa;
+    color: #6b7280;
+    text-align: center;
+    padding: 2rem 1rem;
+    margin: 1rem 0;
+    font-size: 0.9rem;
+  }
+  .img-placeholder b { display: block; color: #4b5563; margin-bottom: 0.25rem; }
+  .code-block {
+    background: #f6f8fa;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+  .todo { color: #9ca3af; font-style: italic; }
+</style>
+</head>
+<body>
+
+  <header>
+    <h1>XGBoost</h1>
+  </header>
+
+  <nav>
+    <a href="index.html">Intro</a>
+    <a href="dataprep.html">Data Preparation</a>
+    <div class="dropdown">
+      <a href="clustering.html" class="dropdown-toggle">Unsupervised Learning <span class="caret">▾</span></a>
+      <div class="dropdown-menu">
+        <a href="clustering.html">Clustering</a>
+        <a href="pca.html">Principal Component Analysis</a>
+      </div>
+    </div>
+    <div class="dropdown">
+      <a href="naivebayes.html" class="dropdown-toggle active">Supervised Learning <span class="caret">▾</span></a>
+      <div class="dropdown-menu">
+        <a href="naivebayes.html">Naive Bayes</a>
+        <a href="decisiontrees.html">Decision Trees</a>
+        <a href="regression.html">Regression</a>
+        <a href="adaboost.html">AdaBoost</a>
+        <a href="gradientboosting.html">Gradient Boosting</a>
+        <a href="xgboost.html" class="active">XGBoost</a>
+      </div>
+    </div>
+    <a href="conclusion.html">Conclusion</a>
+  </nav>
+
+  <div class="layout">
+
+    <aside class="sidebar">
+      <div class="sidebar-label">XGBOOST</div>
+      <nav class="sidebar-nav">
+        <button class="tab-link active" data-target="overview">Overview</button>
+        <button class="tab-link" data-target="data-prep">Data Preparation</button>
+        <button class="tab-link" data-target="code">Code</button>
+        <button class="tab-link" data-target="results">Results</button>
+        <button class="tab-link" data-target="conclusion">Conclusion</button>
+      </nav>
+    </aside>
+
+    <main class="content">
+
+      <section id="overview" class="tab-panel active">
+        <h2><span class="bar"></span>Overview</h2>
+        <h3>1. What XGBoost Is</h3>
+        <p><b>XGBoost</b> (eXtreme Gradient Boosting) is a fast, carefully engineered version of gradient boosting. It builds the model the same way: a running sum of small decision trees, where each new tree is fit to the negative gradient of the loss (the residuals, for squared error) and added with a learning rate &eta;. Everything on the Gradient Boosting page still applies. What XGBoost adds is a way to <b>control the complexity of each tree directly</b>, and tools to <b>stop adding trees at the right moment</b>.</p>
+
+        <h3>2. The Regularized Objective</h3>
+        <p>Ordinary gradient boosting grows each tree only to reduce the training loss, so a tree is free to become large and to give its leaves extreme values, which is how a model memorizes noise. XGBoost instead trains each tree to minimize a <b>regularized objective</b>: the training loss plus a penalty on how complicated the tree is.</p>
+        <p style="text-align:center;">Objective = &Sigma;<sub>i</sub> L(y<sub>i</sub>, &ycirc;<sub>i</sub>) + &Sigma;<sub>trees</sub> &Omega;(tree), &nbsp;&nbsp; &Omega;(tree) = &gamma;T + &frac12;&lambda; &Sigma;<sub>j</sub> w<sub>j</sub><sup>2</sup></p>
+        <ul>
+          <li><b>&gamma;T is the penalty on the number of leaves.</b> T is the number of leaves in the tree, so every extra leaf costs &gamma;. A split is worth making only if it reduces the loss by more than &gamma;, so a larger &gamma; gives smaller trees. In the library this setting is called <code>gamma</code> (also <code>min_split_loss</code>).</li>
+          <li><b>&frac12;&lambda;&Sigma;w<sub>j</sub><sup>2</sup> is the penalty on large leaf weights.</b> Each leaf j outputs a number w<sub>j</sub> (its contribution to the prediction), and large values are penalized by their square (an L2 penalty), which shrinks the leaf values toward zero so that no single leaf can pull the prediction too far. In the library this is <code>reg_lambda</code> (there is also an L1 version, <code>reg_alpha</code>).</li>
+        </ul>
+        <a href=image/evolution_of_boosting.webp target="_blank">
+          <img src=image/evolution_of_boosting.webp alt="Evolution of Tree Algorithms" style="width: 450px; max-width: 100%; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+        </a>
+        <p>XGBoost uses both the first derivative (gradient, G) and the second derivative (Hessian, H) of the loss to fit each tree. For a leaf containing a group of rows, the best leaf weight and the value of a split work out to:</p>
+        <p style="text-align:center;">w* = &minus;G / (H + &lambda;) &nbsp;&nbsp;&nbsp; Gain = &frac12; [ G<sub>L</sub><sup>2</sup>/(H<sub>L</sub>+&lambda;) + G<sub>R</sub><sup>2</sup>/(H<sub>R</sub>+&lambda;) &minus; (G<sub>L</sub>+G<sub>R</sub>)<sup>2</sup>/(H<sub>L</sub>+H<sub>R</sub>+&lambda;) ] &minus; &gamma;</p>
+        <p>&lambda; appears in the denominator, so a larger &lambda; shrinks every leaf weight, and &gamma; is subtracted from the gain of every split. If a split's Gain is negative, the split is not made, which <b>prunes</b> the tree as it grows. So the two penalties act directly inside the tree-building step, rather than being fixed afterward. XGBoost also includes <code>max_depth</code>, row and column subsampling (<code>subsample</code>, <code>colsample_bytree</code>), and built-in handling of missing values, which further limit overfitting and make it fast on large data.</p>
+
+        <h3>3. Early Stopping</h3>
+        <p>As the previous page showed, adding too many trees makes a boosted model fit the noise in the training data. XGBoost can guard against this with <b>early stopping</b>. We give it a separate <b>validation set</b>, set a large maximum number of trees (<code>n_estimators</code>), and set <code>early_stopping_rounds</code>, for example 10. After every new tree XGBoost measures the loss on the validation set. If the validation loss has not improved for 10 rounds in a row, training stops and the model keeps the best round. The number of trees therefore becomes something the model finds from the data, rather than a setting we have to guess, and a lower learning rate can simply be paired with a high maximum number of trees.</p>
+        <a href=image/xgboost.jpeg target="_blank">
+          <img src=image/xgboost.jpeg alt="XGBoost" style="width: 450px; max-width: 100%; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+        </a>
+
+        <h3>4. How It Differs from Gradient Boosting and AdaBoost</h3>
+        <table style="border-collapse: collapse; margin-bottom: 1rem;">
+          <thead><tr><th style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: left;"></th><th style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem;">AdaBoost</th><th style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem;">Gradient boosting</th><th style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem;">XGBoost</th></tr></thead>
+          <tbody>
+            <tr>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem;"><b>How errors are corrected</b></td>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">Reweights the rows the last stump got wrong</td>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">Fits each tree to the negative gradient</td>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">Same, using gradient and Hessian</td>
+            </tr>
+            <tr>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem;"><b>Tree size control</b></td>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">Stumps (depth 1)</td>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">Depth and leaf limits</td>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">Depth limit plus a penalty on leaves (&gamma;) and leaf weights (&lambda;)</td>
+            </tr>
+            <tr>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem;"><b>Choosing the number of trees</b></td>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">Tuned by hand</td>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">Tuned by hand</td>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">Early stopping on a validation set</td>
+            </tr>
+            <tr>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem;"><b>Missing values</b></td>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">Must be filled in</td>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">Must be filled in</td>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">Handled automatically</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="data-prep" class="tab-panel">
+        <h2><span class="bar"></span>Data Preparation for XGBoost</h2>
+        <h3>1. Data Requirements for Supervised Learning</h3>
+        <p>XGBoost is a supervised method, so it can only learn from <b>labeled data</b>: every observation must come with the correct class label. Each new tree is fit to the errors the current model still makes, and those errors can only be computed when the true label of every row is known. Unlabeled rows cannot be used to train or to evaluate the model.</p>
+        <p><code>XGBClassifier</code> needs <b>numeric inputs</b>, and it also needs the class labels as integers (0, 1, 2) rather than names. XGBoost can handle missing values by itself, but our data has none left. Like other tree-based methods, it does not need the numeric features to be scaled, because each split is just a threshold on one feature.</p>
+
+        <h3>2. Preparing the Penguin Data</h3>
+        <p>We use the Palmer Penguins size data, where each row is one individual penguin. The <b>label</b> is the penguin's <b>species</b> (Adélie, Chinstrap, or Gentoo), and the <b>features</b> are <code>sex</code> and four measurements: <code>culmen_length_mm</code>, <code>culmen_depth_mm</code>, <code>flipper_length_mm</code>, and <code>body_mass_g</code>. The <code>island</code> column was left out of the features, because island and species overlap heavily, so island would reveal much of the answer. These are the same data, features, and split used for AdaBoost and Gradient Boosting, so every boosting model (and the comparison table in the Results tab) is scored on the same penguins.</p>
+        <p>The raw file has 344 penguins. Rows with missing values were dropped (<code>dropna()</code>), leaving 334. Checking the distinct values of the text columns showed one invalid entry, a <code>sex</code> value of "." instead of MALE or FEMALE, so that row was removed too, leaving <b>333 labeled penguins</b> (146 Adélie, 119 Gentoo, and 68 Chinstrap). A sample of the cleaned data is shown below.</p>
+        <a href=image/cleaned_penguin_size.png target="_blank">
+          <img src=image/cleaned_penguin_size.png alt="Cleaned Penguin Size Data for XGBoost" style="width: 150px; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+        </a>
+        <p>Data: <a href="data/cleaned_penguin_size_data_regression.csv" target="_blank" rel="noopener noreferrer">View Dataset</a></p>
+
+        <h3>3. Turning Categorical Columns into Numbers</h3>
+        <p>The four measurements are already numeric. Two columns have to be converted:</p>
+        <ul>
+          <li><b>The feature <code>sex</code></b> is text (MALE or FEMALE), which the model cannot use, so it was <b>one-hot encoded</b> (<code>OneHotEncoder</code>): each category becomes its own 0/1 column that is 1 when the penguin belongs to that category. This is safer than coding the categories as 1 and 2, which would invent an order between them.</li>
+          <li><b>The label <code>species</code></b> was <b>label-encoded</b> (<code>LabelEncoder</code>) into integers, because XGBoost requires class labels to be 0, 1, 2: Adélie = 0, Chinstrap = 1, Gentoo = 2.</li>
+        </ul>
+        <table style="border-collapse: collapse; margin-bottom: 1rem;">
+          <thead><tr><th style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: left;">Before</th><th style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem;">sex_FEMALE</th><th style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem;">sex_MALE</th></tr></thead>
+          <tbody>
+            <tr>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem;">sex = MALE</td>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">0</td>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">1</td>
+            </tr>
+            <tr>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem;">sex = FEMALE</td>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">1</td>
+              <td style="border: 1px solid #d0d7de; padding: 0.4rem 0.75rem; text-align: center;">0</td>
+            </tr>
+          </tbody>
+        </table>
+        <pre class="code-block"><code># One-hot encode the feature Sex
+onehot_encoder = OneHotEncoder(sparse_output=False)
+sex_encoded = onehot_encoder.fit_transform(penguin_size_cleaned[["sex"]])
+sex_df = pd.DataFrame(sex_encoded,
+                      columns=onehot_encoder.get_feature_names_out(["sex"]),
+                      index=penguin_size_cleaned.index)
+
+# Features: numeric columns + encoded sex
+numeric_cols = ["culmen_length_mm", "culmen_depth_mm", "flipper_length_mm", "body_mass_g"]
+X = pd.concat([penguin_size_cleaned[numeric_cols], sex_df], axis=1)
+
+# Target: label-encode species (Adelie = 0, Chinstrap = 1, Gentoo = 2)
+label_encoder = LabelEncoder()
+y = label_encoder.fit_transform(penguin_size_cleaned["species"])</code></pre>
+        <p>The final feature table <code>X</code> has six numeric columns: the four measurements plus <code>sex_FEMALE</code> and <code>sex_MALE</code>.</p>
+
+        <h3>4. Creating the Training, Validation, and Testing Sets</h3>
+        <p>XGBoost has settings to tune and uses a validation set for early stopping, so the data was split into <b>three</b> parts rather than two, using <code>train_test_split</code> twice with a fixed seed (<code>random_state=42</code>) so the split can be reproduced, and <code>stratify</code> so each part keeps the same share of each species:</p>
+        <ul>
+          <li>First, 15% of the penguins were set aside as the final <b>Testing Set</b> (<b>50 penguins</b>). The other 85% (283 penguins) were kept for building the model.</li>
+          <li>Then that 85% was split into a <b>Training Set</b> of <b>233 penguins</b> (about 70% of the total) and a <b>Validation Set</b> of <b>50 penguins</b> (about 15%), using <code>test_size = 0.15 / 0.85 &asymp; 0.1765</code>.</li>
+        </ul>
+        <pre class="code-block"><code># Final test set (15%), then train (70%) and validation (15%) from the rest
+X_temp, X_test, y_temp, y_test = train_test_split(
+    X, y, test_size=0.15, stratify=y, random_state=42)
+X_train, X_val, y_train, y_val = train_test_split(
+    X_temp, y_temp, test_size=0.1765, stratify=y_temp, random_state=42)</code></pre>
+      </section>
+
+      <section id="code" class="tab-panel">
+        <h2><span class="bar"></span>Code</h2>
+        <p><i>Note: To access the interactive notebook, please click the "Open In Colab" button below.</i></p>
+       
+        <p><b>XGBoost notebook</b></p>
+        <a href="XGBoost.ipynb" target="_blank" rel="noopener noreferrer">
+          <img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open XGBoost notebook In Colab">
+        </a>
+      </section>
+
+      <section id="results" class="tab-panel">
+        <h2><span class="bar"></span>Results</h2>
+        <h3>I. Early Stopping and Tuning</h3>
+        <p>An <code>XGBClassifier</code> was fit on the 233-penguin Training Set with early stopping on the 50-penguin Validation Set (maximum 500 trees, stop after 20 rounds without improvement in validation log loss). Because early stopping picks the number of trees automatically, the tuning only needs to search the other settings.</p>
+        <h4>a. Learning rate and tree depth</h4>
+        <p>All 20 combinations of <code>learning_rate</code> (0.01, 0.1, 0.5, 1.0) and <code>max_depth</code> (1, 2, 3, 4, 5) were tried. The table shows <b>validation accuracy</b> and, in parentheses, the <b>number of trees</b> that early stopping kept (500 is the maximum, meaning it never stopped early):</p>
+        <a href=image/xgboost_tuning.png target="_blank">
+          <img src=image/xgboost_tuning.png alt="XGBoost" style="width: 450px; max-width: 100%; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+        </a>
+        <p>
+          Almost every setting reached 100% validation accuracy, so I used validation log loss and model size to choose. All models with learning rate ≥ 0.1 reached a validation log loss of roughly 0.008–0.015 (about 99% average confidence in the correct species), so differences among them are negligible on a 50-penguin validation set. I chose learning_rate = 0.5, max_depth = 3, which early stopping cut to 50 trees: it matches the best models' performance while using far fewer trees than lr = 0.1 (250–340 trees) and avoiding the full-size steps of lr = 1.0. Models with lr = 0.01 hit the 500-tree cap with noticeably higher log loss (0.024–0.128), showing they had not finished learning.
+        </p>
+        
+        <h3>II. Test Results</h3>
+        <p>On the 50-penguin Testing Set, the model reached <b>96% accuracy (48 of 50 correct)</b>.</p>
+        <a href=image/xgboost_confusion_matrix.png target="_blank">
+          <img src=image/xgboost_confusion_matrix.png alt="XGBoost confusion matrix on the test set" style="width: 400px; max-width: 100%; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+        </a>
+        <p>Both errors were penguins labeled Chinstrap: one Adélie and one Gentoo. All 10 Chinstrap penguins were classified correctly.</p>
+
+        <h3>III. Feature Importance</h3>
+        <p>Feature importance here is the average improvement in the objective (gain) from splits on that feature, scaled to add up to 1.</p>
+        <a href=image/xgboost_featureimportance.png target="_blank">
+          <img src=image/xgboost_featureimportance.png alt="XGBoost feature importance" style="width: 400px; max-width: 100%; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+        </a>
+        <ul>
+          <li>Flipper length was by far the most important feature</li>
+          <li>Sex, culmen depth and body mass contributed much less. Body mass and culmen depth likely appear less important because they carry information that overlaps with flipper length, which the model had already used. Sex helps the model adjust for males being larger than females, so a measurement can be read in context.</li>
+        </ul>
+
+        <h3>IV. Comparing Every Supervised Model</h3>
+        <p>To compare the models fairly, every supervised model from this site was refit on the <b>same training penguins</b> and scored on the <b>same 50-penguin Testing Set</b>, predicting <b>species</b> from the same six features. (Some of these models were built on other pages with a different split or target, for example logistic regression predicted sex on the Regression page and Naive Bayes used two features, so the accuracies here differ from those pages. Linear regression predicts a number, not a class, so it is not included.)</p>
+        <a href=image/compare_6_models.png target="_blank">
+          <img src=image/compare_6_models.png alt="Compare 6 models" style="width: 400px; max-width: 100%; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+        </a>
+        <ul>
+          <li>Logistic regression did best: 100% (50 of 50)</li>
+          <li><b>The differences are small.</b> The whole range is 3 penguins on a 50-penguin test set, so one penguin is two percentage points. We should not conclude from one split that logistic regression is better than the boosted trees in general.</li>
+          <li><b>A likely reason a linear model won:</b> the species are separated mostly by smooth differences in flipper length and bill size, which a straight boundary can capture, so the extra flexibility of boosted trees has little to add and a small dataset gives the trees little to learn from.</li>
+        </ul>
+      </section>
+
+      <section id="conclusion" class="tab-panel">
+        <h2><span class="bar"></span>Conclusion</h2>
+        <p>
+          XGBoost predicted penguin species from sex and four body measurements with 96% accuracy on the Testing Set (48 of 50 penguins). All Chinstrap penguins were classified correctly, and the two mistakes were one Adélie and one Gentoo labeled as Chinstrap. 
+        </p>
+        <p>
+          What XGBoost adds over gradient boosting did show up in how the model behaved. Early stopping chose the number of trees from the validation set, so the number of trees did not have to be guessed. 
+        </p>
+        <p>
+          Among all six supervised models scored on the same 50 test penguins, logistic regression did best (100%). The boosted ensembles improved on the single tree, which fits the idea that many small trees combined are better than one, but they did not beat the simple linear model here. The lesson is that a more complex model is not automatically better: when the classes are separated by smooth differences in a few measurements, a simple model can match or beat a tuned ensemble.
+        </p>
+        <p>
+          What we can predict: for a new penguin from the same population, we can estimate its species from its flipper and bill measurements with roughly 92&ndash;100% accuracy depending on the model, and XGBoost gives about 96%. The limits are that the Validation and Testing Sets have only 50 penguins each, so one penguin shifts the accuracy by two percentage points and the differences between the models are within that noise, that a single random split was used so a different split could rank the models differently, and that these results describe species identification from body measurements in this dataset, not penguin population change or its link to climate. The same methods would need colony counts and climate variables as inputs, and a larger dataset, to address the question of how climate affects penguin populations.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const tabLinks = document.querySelectorAll(".tab-link");
+    const panels = document.querySelectorAll(".tab-panel");
+
+    tabLinks.forEach((link) => {
+      link.addEventListener("click", () => {
+        const targetId = link.getAttribute("data-target");
+
+        tabLinks.forEach((l) => l.classList.remove("active"));
+        panels.forEach((p) => p.classList.remove("active"));
+
+        link.classList.add("active");
+        document.getElementById(targetId).classList.add("active");
+      });
+    });
+  </script>
+
+</body>
+</html>
