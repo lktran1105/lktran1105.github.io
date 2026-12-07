@@ -186,6 +186,7 @@
       <nav class="sidebar-nav">
         <button class="tab-link active" data-target="climate-data">Climate Data (NOAA)</button>
         <button class="tab-link" data-target="penguin-data">Penguin Population Data (MAPPPD)</button>
+        <button class="tab-link" data-target="palmer-data">Penguin Size Data (Palmer)</button>
       </nav>
     </aside>
 
@@ -196,7 +197,7 @@
         <h2><span class="bar"></span>Climate Data: Collection, Cleaning, Exploration, and Visualization</h2>
         
         <p><i>Note: To access the interactive notebook, please click the "Open In Colab" button below.</i></p>
-        <a href="https://colab.research.google.com/github/lktran1105/lktran1105.github.io/blob/module5/code_notebooks/MLDS_project.ipynb" target="_blank" rel="noopener noreferrer">
+        <a href="https://colab.research.google.com/github/lktran1105/lktran1105.github.io/blob/main/code_notebooks/MLDS_project.ipynb" target="_blank" rel="noopener noreferrer">
           <img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab">
         </a>
 
@@ -271,7 +272,7 @@
         <h2><span class="bar"></span>Penguin Data: Collection, Cleaning, Exploration, and Visualization</h2>
         
         <p><i>Note: To access the interactive notebook, please click the "Open In Colab" button below.</i></p>
-        <a href="https://colab.research.google.com/github/lktran1105/lktran1105.github.io/blob/main/MLDS_project.ipynb" target="_blank" rel="noopener noreferrer">
+        <a href="https://colab.research.google.com/github/lktran1105/lktran1105.github.io/blob/main/code_notebooks/MLDS_project.ipynb" target="_blank" rel="noopener noreferrer">
           <img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab">
         </a>
 
@@ -347,6 +348,87 @@
           <img src="visualization/penguinData/penguinHeatmap.png" alt="Species by Year Heatmap" style="width: 150px; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
         </a>
         <p>Insight: Adelie penguins account for the single darkest cell in the entire heatmap, in 2018, consistent with the sharp peak seen in the species trend chart, while emperor, king, and macaroni penguins remain visibly pale across nearly every year. This reinforces that Adelie penguins numerically dominate this dataset, and that smaller or rarer species contribute so little to the total that their individual patterns are easy to overlook unless examined separately.</p>
+      </section>
+
+      <section id="palmer-data" class="tab-panel">
+        <h2><span class="bar"></span>Palmer Penguins Data: Collection, Cleaning, Exploration, and Visualization</h2>
+
+
+        <h3>1. Data Source and Access Method</h3>
+        <p>Penguin size data for this project comes from the Palmer Penguins dataset, collected by Dr. Kristen Gorman and the Palmer Station Long Term Ecological Research (LTER) program in the Palmer Archipelago, Antarctica. It was used as a downloaded CSV file rather than through an API, since it is a finished, static research dataset. Each record represents one individual penguin, with its species, the island where it was observed, four body measurements, and its sex.</p>
+        <ul>
+          <li>Website: <a href="https://allisonhorst.github.io/palmerpenguins/" target="_blank" rel="noopener noreferrer">https://allisonhorst.github.io/palmerpenguins/</a></li>
+          <li>File Format: CSV (<code>penguins_size.csv</code>)</li>
+          <li>Original Columns: species, island, culmen_length_mm, culmen_depth_mm, flipper_length_mm, body_mass_g, sex</li>
+          <li>Species Covered: Adélie, chinstrap, and gentoo penguins</li>
+          <li>Islands Covered: Biscoe, Dream, and Torgersen</li>
+        </ul>
+        <p>Unlike the population dataset, which counts whole colonies over time, this dataset measures individual birds. This makes it suitable for the supervised learning pages, where species, sex, or body mass is predicted from a penguin's measurements.</p>
+
+        <h3>2. Data Cleaning and Preprocessing</h3>
+        <p>Raw Dataset: <a href="data/cleaned_penguin_size_data.csv" target="_blank" rel="noopener noreferrer">View Dataset</a></p>
+        <p>Here is an exploration of the raw data:</p>
+        <a href="image/rawPalmer.png" target="_blank">
+          <img src="image/rawPalmer.png" alt="Raw Palmer Penguins Data Exploration" style="width: 150px; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+        </a>
+        <ul>
+          <li>The raw file contains 344 penguins, one per record</li>
+          <li>10 records have a missing value: all 10 are missing <code>sex</code>, and 2 of them are also missing all four body measurements</li>
+          <li>One record has an invalid <code>sex</code> value of "."</li>
+        </ul>
+
+        <h4>2.1 Remove records with missing values</h4>
+        <p>I removed the 10 records with missing values using the pandas <code>dropna</code> function, leaving 334 penguins. The values were not imputed because they are individual body measurements and sex labels, and only a small share of the data (about 3%) was affected.</p>
+
+        <h4>2.2 Remove the invalid sex value</h4>
+        <p>Checking the distinct values of each text column showed one record with "." as its sex. I removed it by keeping only MALE and FEMALE records, leaving 333 penguins (168 male and 165 female). The Naive Bayes and Decision Trees pages use the 334 records from step 2.1.</p>
+
+        <h4>2.3 Encode categorical columns</h4>
+        <p>Where a model needed <code>species</code> or <code>sex</code> as a number, I converted the column with one-hot encoding or label encoding. The choice depends on the model and its target, so this step is done in each model's notebook and is not saved in the clean dataset.</p>
+
+        <p>Here is the data after cleaning and preprocessing:</p>
+        <p>Clean Dataset: <a href="data/cleaned_penguin_size_data_regression.csv" target="_blank" rel="noopener noreferrer">View Dataset</a></p>
+
+        <a href="image/cleaned_penguin_size.png" target="_blank">
+          <img src="image/cleaned_penguin_size.png" alt="Cleaned Palmer Penguins Data Exploration" style="width: 150px; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+        </a>
+
+        <h3>3. Visualization</h3>
+        <p><b>Number of Penguins by Island and Species:</b></p>
+        <a href="visualization/palmerData/speciesByIsland.png" target="_blank">
+          <img src="visualization/palmerData/speciesByIsland.png" alt="Penguins by Island and Species" style="width: 150px; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+        </a>
+        <p>Insight: Species are not spread evenly across the islands: gentoo penguins appear only on Biscoe, chinstrap penguins only on Dream, and Adélie penguins on all three. Island is therefore a strong hint about species, and a model that uses it may learn where a penguin was observed rather than what its body looks like.</p>
+
+        <p><b>Distribution of Body Measurements by Species:</b></p>
+        <a href="visualization/palmerData/measurementDistributions.png" target="_blank">
+          <img src="visualization/palmerData/measurementDistributions.png" alt="Body Measurement Distributions" style="width: 150px; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+        </a>
+        <p>Insight: No single measurement separates all three species. Adélie penguins stand out by their shorter culmens (38.8 mm on average, against more than 47 mm for the other two), while gentoo penguins stand out by their shallower culmens and longer flippers. Combining measurements should therefore work much better than using any one alone.</p>
+
+        <p><b>Culmen Length vs. Culmen Depth:</b></p>
+        <a href="visualization/palmerData/culmenScatter.png" target="_blank">
+          <img src="visualization/palmerData/culmenScatter.png" alt="Culmen Length vs Culmen Depth" style="width: 150px; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+        </a>
+        <p>Insight: These two measurements together split the penguins into three fairly distinct groups, with some overlap at the edges. Within each species, longer culmens tend to be deeper, yet the correlation across all penguins is negative (-0.23), because gentoo culmens are long but shallow. Pooling species together can therefore hide or reverse a relationship.</p>
+
+        <p><b>Flipper Length vs. Body Mass:</b></p>
+        <a href="visualization/palmerData/flipperMass.png" target="_blank">
+          <img src="visualization/palmerData/flipperMass.png" alt="Flipper Length vs Body Mass" style="width: 150px; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+        </a>
+        <p>Insight: Flipper length and body mass rise together (correlation 0.87), which makes flipper length a promising predictor of body mass. Gentoo penguins form their own cluster of larger birds, while Adélie and chinstrap penguins overlap almost completely and cannot be told apart by size alone.</p>
+
+        <p><b>Body Mass by Species and Sex:</b></p>
+        <a href="visualization/palmerData/massBySex.png" target="_blank">
+          <img src="visualization/palmerData/massBySex.png" alt="Body Mass by Species and Sex" style="width: 150px; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+        </a>
+        <p>Insight: Males are heavier than females on average in all three species, but the gap differs: about 805 g for gentoo, 674 g for Adélie, and 412 g for chinstrap. Because a typical male Adélie or chinstrap weighs less than a typical female gentoo, body mass says more about sex once species is known.</p>
+
+        <p><b>Correlation Between Body Measurements:</b></p>
+        <a href="visualization/palmerData/correlationHeatmap.png" target="_blank">
+          <img src="visualization/palmerData/correlationHeatmap.png" alt="Correlation Heatmap" style="width: 150px; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+        </a>
+        <p>Insight: Flipper length and body mass have the strongest relationship (0.87), followed by flipper length and culmen length (0.65). Culmen depth is negatively correlated with the other three measurements, which reflects the difference between gentoo and the other species rather than a pattern within any one species.</p>
       </section>
     </main>
   </div>
